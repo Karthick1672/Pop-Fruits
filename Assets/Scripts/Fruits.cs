@@ -4,7 +4,8 @@ using UnityEngine.UI;
 public class Fruits : MonoBehaviour
 {
     Rigidbody rb;
-    float SpinSpeed = 10f;
+    float SpinSpeed = 100f;
+    public Vector3 rotationSpeed;
     private GameObject Score;
     private GameObject ScoreManager;
 
@@ -15,43 +16,57 @@ public class Fruits : MonoBehaviour
     int point = 0;
     private void Start()
     {
-        rb = GetComponent<Rigidbody>();
+        //rb = GetComponent<Rigidbody>();
 
-        Vector3 randomSpinSpeed = new Vector3(
-            Random.Range(-SpinSpeed, SpinSpeed),
+        //rb.sleepThreshold = 0;
+
+        //Vector3 randomSpinSpeed = new Vector3(
+        //    Random.Range(-SpinSpeed, SpinSpeed),
+        //    0f,
+        //    //Random.Range(-SpinSpeed, SpinSpeed),
+        //    Random.Range(-SpinSpeed, SpinSpeed)
+        //);
+
+        //rb.AddTorque(randomSpinSpeed,ForceMode.Impulse);
+
+
+        rotationSpeed = new Vector3(
+            Random.Range(-500f, 500f),
             0f,
-            //Random.Range(-SpinSpeed, SpinSpeed),
-            Random.Range(-SpinSpeed, SpinSpeed)
-        );
-        
-        rb.AddTorque(randomSpinSpeed);
-
+            Random.Range(-500f, 500f));
         Score = GameObject.Find("Score");
         ScoreManager = GameObject.Find("ScoreManager");
 
     }
-    private void OnCollisionEnter(Collision collision)
+
+    private void Update()
     {
-        if(collision.transform.tag == "Hit")
+        transform.Rotate(rotationSpeed * Time.deltaTime);
+    }
+
+
+    private void OnTriggerEnter(Collider other)
+    {
+        if(other.CompareTag("Hit"))
         {
             //Slice.Play();  it destroy if the gameObject is Destroyed
 
             AudioSource.PlayClipAtPoint(Slice.clip, transform.position);
             point = ScoreManager.GetComponent<ScoreManager>().pointed;
             point++;
-            Instantiate(FruitSlash,transform.position,Quaternion.identity);
-            
+            Instantiate(FruitSlash, transform.position, Quaternion.identity);
+
             ScoreManager.GetComponent<ScoreManager>().pointed = point;
             Score.GetComponent<Text>().text = "Fruits:" + point;
             Destroy(gameObject);
         }
-        if (collision.transform.tag == "Finish")
+
+        if(other.CompareTag("Finish"))
         {
             AudioSource.PlayClipAtPoint(Error.clip, transform.position);
             Destroy(gameObject);
         }
     }
-
     public void Exploded()
     {
         Instantiate(FruitSlash, transform.position, Quaternion.identity);

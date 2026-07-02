@@ -5578,7 +5578,6 @@ GameObject:
   - component: {fileID: 8890716912161783015}
   - component: {fileID: 8890716912161783016}
   - component: {fileID: 8890716912161783017}
-  - component: {fileID: 8890716912161783018}
   - component: {fileID: 8890716912161783019}
   m_Layer: 0
   m_Name: Bomb
@@ -10876,28 +10875,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!95 &8890716912161783018
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1402840746335546374}
-  m_Enabled: 0
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 8bc931fb48398ab4fb8b876c131dcf74, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!54 &8890716912161783019
 Rigidbody:
   m_ObjectHideFlags: 0

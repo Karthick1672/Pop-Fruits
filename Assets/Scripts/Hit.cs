@@ -80,16 +80,29 @@ public class Hit : MonoBehaviour
     }
 
 
-    private void OnCollisionEnter(Collision collision)
+    //private void OnCollisionEnter(Collision collision)
+    //{
+    //    if (collision.transform.tag == "Fruits")
+    //    {
+    //        count++;
+    //    }
+
+    //    if (collision.transform.tag == "Bomb")
+    //    {
+            
+    //    }
+    //}
+
+    private void OnTriggerEnter(Collider other)
     {
-        if (collision.transform.tag == "Fruits")
+        if (other.CompareTag("Fruits"))
         {
             count++;
         }
 
-        if (collision.transform.tag == "Bomb")
+        if (other.CompareTag("Bomb"))
         {
-            
+
         }
     }
 }

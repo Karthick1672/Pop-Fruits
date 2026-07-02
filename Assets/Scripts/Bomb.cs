@@ -1,4 +1,3 @@
-using UnityEditor.PackageManager;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,20 +22,13 @@ public class Bomb : MonoBehaviour
 
     }
 
-    
-    void Update()
+    private void OnTriggerEnter(Collider other)
     {
-        
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (collision.transform.CompareTag("Hit"))
+        if(other.CompareTag("Hit"))
         {
             Instantiate(Explosion, transform.position, Quaternion.identity);
             AudioSource.PlayClipAtPoint(MeduimExplosion.clip, transform.position);
             Invoke(nameof(RestartLvl), 1f);
-            //Destroy(gameObject);
 
             GetComponent<MeshRenderer>().enabled = false;
             GetComponent<Collider>().enabled = false;
@@ -50,7 +42,7 @@ public class Bomb : MonoBehaviour
                 fruitScript.Exploded();
             }
         }
-        if (collision.transform.CompareTag("Finish"))
+        if(other.CompareTag("Finish"))
         {
             Destroy(gameObject);
         }
