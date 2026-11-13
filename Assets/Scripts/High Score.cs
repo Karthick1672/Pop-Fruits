@@ -1,30 +1,61 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class HighScore : MonoBehaviour
 {
-    private GameObject ScoreManager;
-    private GameObject Score;
-    private int Point = 0;
+    private ScoreManager scoreManager;
+    private GameObject score;
+
+    private const string HighScoreKey = "PopFruit_HighScore";
 
     private void Start()
     {
-        Score = GameObject.Find("HighScore");
-        ScoreManager = GameObject.Find("ScoreManager");
-        Point = ScoreManager.GetComponent<ScoreManager>().pointed;
-        Score.GetComponent<Text>().text = "High Score: " + Point;
-    }
-    void Update()
-    {
-        
+        score = GameObject.Find("HighScore");
+
+        scoreManager = FindFirstObjectByType<ScoreManager>();
+
+        if (scoreManager == null)
+        {
+            Debug.LogError("ScoreManager not found!");
+            return;
+        }
+
+        int currentScore = scoreManager.pointed;
+        int savedHighScore = PlayerPrefs.GetInt(HighScoreKey, 0);
+
+        if (currentScore > savedHighScore)
+        {
+            savedHighScore = currentScore;
+
+            PlayerPrefs.SetInt(HighScoreKey, savedHighScore);
+            PlayerPrefs.Save();
+        }
+
+        if (score != null)
+        {
+            Text scoreText = score.GetComponent<Text>();
+
+            if (scoreText != null)
+            {
+                scoreText.text = "High Score: " + savedHighScore;
+            }
+        }
     }
 
     public void Restart()
     {
-        ScoreManager.GetComponent<ScoreManager>().pointed = 0;
-        SceneManager.LoadScene("Lvl1");
+        if (scoreManager != null)
+        {
+            scoreManager.pointed = 0;
+
+            // Destroy the old persistent manager.
+            Destroy(scoreManager.gameObject);
+        }
+
+        // Return to the start screen.
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("Lvl0");
     }
-
-
 }

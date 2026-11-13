@@ -1,108 +1,230 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class Hit : MonoBehaviour
 {
+    [Header("Hit Effect")]
     public GameObject HitEffect;
 
+    [Header("Hearts")]
     public GameObject Heart1;
     public GameObject Heart2;
     public GameObject Heart3;
 
-
+    [Header("Lose Effect")]
     public GameObject Lose;
 
-    int count = 0,c1=0,c2=0,c3=0;
+    private int count = 0;
+
+    private bool sceneChanging = false;
+
+    private HashSet<int> countedFruits = new HashSet<int>();
+
+    private Camera mainCamera;
 
     void Start()
     {
-        Heart1.GetComponent<Animator>().enabled = false;
-        Heart2.GetComponent<Animator>().enabled = false;
-        Heart3.GetComponent<Animator>().enabled = false;
-        Invoke("H1", .1f);
-        Invoke("H2", .2f);
-        Invoke("H3", .3f);
+        mainCamera = Camera.main;
+
+        DisableHeartAnimation(Heart1);
+        DisableHeartAnimation(Heart2);
+        DisableHeartAnimation(Heart3);
+
+        Invoke(nameof(H1), 0.1f);
+        Invoke(nameof(H2), 0.2f);
+        Invoke(nameof(H3), 0.3f);
     }
 
+    // Enable heart animations.
     void H1()
     {
-        Heart1.GetComponent<Animator>().enabled = true;
+        EnableHeartAnimation(Heart1);
     }
 
     void H2()
     {
-        Heart2.GetComponent<Animator>().enabled = true;
+        EnableHeartAnimation(Heart2);
     }
 
     void H3()
     {
-        Heart3.GetComponent<Animator>().enabled = true;
+        EnableHeartAnimation(Heart3);
     }
 
     void Update()
     {
-        if(Input.touchCount > 0)
+        if (sceneChanging)
+            return;
+
+        HandleInput();
+    }
+
+    // Mouse and touch input.
+    private void HandleInput()
+    {
+        if (Input.touchCount > 0)
         {
-            
             Touch touch = Input.GetTouch(0);
+
             if (touch.phase == TouchPhase.Began)
             {
-                Vector3 pos = Camera.main.ScreenToWorldPoint(touch.position);
-
-                pos.z = 0f;
-                Instantiate(HitEffect, pos, Quaternion.identity);
+                CreateHitEffect(touch.position);
             }
-                
         }
-
-        if(count == 3 && c3 == 0)
+        else if (Input.GetMouseButtonDown(0))
         {
-            Instantiate(Lose,Heart3.transform.position, Quaternion.identity);
-            Heart3.SetActive(false);
-            c3 = 1;
-        }
-        else if (count == 2 && c2 == 0)
-        {
-            Instantiate(Lose, Heart2.transform.position, Quaternion.identity);
-            Heart2.SetActive(false);
-            c2 = 1;
-        }
-        else if (count == 1 && c1 == 0)
-        {
-            Instantiate(Lose, Heart1.transform.position, Quaternion.identity);
-            Heart1.SetActive(false);
-            c1 = 1;
-        }
-        else if (count >= 4)
-        {
-            SceneManager.LoadScene("Lvl2");
+            CreateHitEffect(Input.mousePosition);
         }
     }
 
+    // Create hit effect.
+    private void CreateHitEffect(Vector3 screenPosition)
+    {
+        if (HitEffect == null)
+            return;
 
-    //private void OnCollisionEnter(Collision collision)
-    //{
-    //    if (collision.transform.tag == "Fruits")
-    //    {
-    //        count++;
-    //    }
+        if (mainCamera == null)
+            mainCamera = Camera.main;
 
-    //    if (collision.transform.tag == "Bomb")
-    //    {
-            
-    //    }
-    //}
+        if (mainCamera == null)
+            return;
 
+        Ray ray = mainCamera.ScreenPointToRay(screenPosition);
+
+        Plane hitPlane = new Plane(
+            Vector3.forward,
+            Vector3.zero
+        );
+
+        if (hitPlane.Raycast(ray, out float distance))
+        {
+            Vector3 worldPosition = ray.GetPoint(distance);
+
+            Instantiate(
+                HitEffect,
+                worldPosition,
+                Quaternion.identity
+            );
+        }
+    }
+
+    // Count missed fruits.
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Fruits"))
+        if (sceneChanging)
+            return;
+
+        // Find Fruits component on this object or its parent.
+        Fruits fruit = other.GetComponentInParent<Fruits>();
+
+        // Accept tagged fruits even if the component is missing.
+        if (fruit == null && !other.CompareTag("Fruits"))
+            return;
+
+        // Identify the actual fruit, not its individual collider.
+        GameObject fruitObject = fruit != null
+            ? fruit.gameObject
+            : other.gameObject;
+
+        int fruitID = fruitObject.GetInstanceID();
+
+        // Prevent the same fruit being counted twice.
+        if (!countedFruits.Add(fruitID))
+            return;
+
+        count++;
+
+        Debug.Log("Missed Fruits: " + count);
+
+        UpdateHearts();
+
+        // Game over after four missed fruits.
+        if (count >= 4)
         {
-            count++;
+            GameOver();
+        }
+    }
+
+    // Update hearts immediately.
+    private void UpdateHearts()
+    {
+        switch (count)
+        {
+            case 1:
+                ShowLoseEffect(Heart1);
+                break;
+
+            case 2:
+                ShowLoseEffect(Heart2);
+                break;
+
+            case 3:
+                ShowLoseEffect(Heart3);
+                break;
+        }
+    }
+
+    // Show lose effect and hide heart.
+    private void ShowLoseEffect(GameObject heart)
+    {
+        if (heart == null)
+            return;
+
+        if (Lose != null)
+        {
+            Instantiate(
+                Lose,
+                heart.transform.position,
+                Quaternion.identity
+            );
         }
 
-        if (other.CompareTag("Bomb"))
-        {
+        heart.SetActive(false);
+    }
 
-        }
+    // Game over.
+    private void GameOver()
+    {
+        if (sceneChanging)
+            return;
+
+        sceneChanging = true;
+
+        //Debug.Log("GAME OVER - Loading Lvl2");
+
+        CancelInvoke();
+
+        SceneManager.LoadScene("Lvl2");
+    }
+
+    // Disable heart animation.
+    private void DisableHeartAnimation(GameObject heart)
+    {
+        if (heart == null)
+            return;
+
+        Animator animator = heart.GetComponent<Animator>();
+
+        if (animator != null)
+            animator.enabled = false;
+    }
+
+    // Enable heart animation.
+    private void EnableHeartAnimation(GameObject heart)
+    {
+        if (heart == null)
+            return;
+
+        Animator animator = heart.GetComponent<Animator>();
+
+        if (animator != null)
+            animator.enabled = true;
+    }
+
+    private void OnDisable()
+    {
+        CancelInvoke();
     }
 }

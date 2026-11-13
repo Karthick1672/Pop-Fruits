@@ -592,6 +592,10 @@ MonoBehaviour:
   Strawberry: {fileID: 5389884680166543488, guid: 63d958b01c0a0d54c966bb41da6977a0, type: 3}
   Watermelon: {fileID: 5207396491633450492, guid: 867f4f384b60db9409b11e702ad0dc1c, type: 3}
   Bomb: {fileID: 1402840744565086800, guid: 0ca02705eeee66f419f9cae22449863b, type: 3}
+  minSpawnDelay: 0
+  maxSpawnDelay: 5
+  minSpawnX: -1.7
+  maxSpawnX: 1.7
 --- !u!212 &995855227
 SpriteRenderer:
   serializedVersion: 2
@@ -702,6 +706,10 @@ MonoBehaviour:
   Strawberry: {fileID: 5389884680166543488, guid: 63d958b01c0a0d54c966bb41da6977a0, type: 3}
   Watermelon: {fileID: 5207396491633450492, guid: 867f4f384b60db9409b11e702ad0dc1c, type: 3}
   Bomb: {fileID: 1402840744565086800, guid: 0ca02705eeee66f419f9cae22449863b, type: 3}
+  minSpawnDelay: 0
+  maxSpawnDelay: 5
+  minSpawnX: -1.7
+  maxSpawnX: 1.7
 --- !u!212 &1016404166
 SpriteRenderer:
   serializedVersion: 2
@@ -824,12 +832,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 720, y: 1600}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -844,7 +852,7 @@ Canvas:
   m_GameObject: {fileID: 1088618310}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 1
+  m_RenderMode: 0
   m_Camera: {fileID: 0}
   m_PlaneDistance: 100
   m_PixelPerfect: 0
@@ -11400,6 +11408,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1ee4e6d867006f74bb1a8981d2ed8816, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Bubble
+  speed: 2.5
+  movementRange: 2.5
 --- !u!1 &8998105829445677455
 GameObject:
   m_ObjectHideFlags: 0

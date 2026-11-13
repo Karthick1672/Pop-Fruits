@@ -1,9 +1,9 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class StartGame : MonoBehaviour
 {
-
     public GameObject Explosion;
     public AudioSource MediumExplosion;
     public AudioSource Sparkle;
@@ -11,6 +11,7 @@ public class StartGame : MonoBehaviour
     public GameObject Star;
 
     private Rigidbody rb;
+    private bool gameStarted = false;
 
     private void Start()
     {
@@ -25,28 +26,51 @@ public class StartGame : MonoBehaviour
         rb.AddTorque(randomSpinSpeed);
     }
 
-    void Update()
+    private void Update()
     {
+        // Desktop mouse click
+        bool mousePressed = Input.GetMouseButtonDown(0);
+
+        // Mobile touch
+        bool touchPressed = false;
+
         if (Input.touchCount > 0)
         {
-
             Touch touch = Input.GetTouch(0);
-            if (touch.phase == TouchPhase.Began)
-            {
-                GetComponent<MeshRenderer>().enabled = false;
-                Sparkle.Pause();
-                Canvas.SetActive(false);
-                Star.SetActive(false);
-              
-                MediumExplosion.Play();
-                Instantiate(Explosion,transform.position,Quaternion.identity);
-                Invoke("StartGameLvl1", 2f);
-            }
+            touchPressed = touch.phase == TouchPhase.Began;
+        }
 
+        if ((mousePressed || touchPressed) && !gameStarted)
+        {
+            StartGameNow();
         }
     }
 
-    void StartGameLvl1()
+    private void StartGameNow()
+    {
+        gameStarted = true;
+
+        GetComponent<MeshRenderer>().enabled = false;
+
+        if (Sparkle != null)
+            Sparkle.Pause();
+
+        if (Canvas != null)
+            Canvas.SetActive(false);
+
+        if (Star != null)
+            Star.SetActive(false);
+
+        if (MediumExplosion != null)
+            MediumExplosion.Play();
+
+        if (Explosion != null)
+            Instantiate(Explosion, transform.position, Quaternion.identity);
+
+        Invoke(nameof(StartGameLvl1), 2f);
+    }
+
+    private void StartGameLvl1()
     {
         SceneManager.LoadScene("Lvl1");
     }
